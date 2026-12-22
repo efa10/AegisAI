@@ -1,0 +1,25 @@
+# AegisAI — Full Development, Training, Frontend & Testing Dependencies
+# Install: pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+# --- Training & Data Science ---
+tqdm>=4.65.0
+imbalanced-learn>=0.10.0
+
+# --- NLP ---
+nltk>=3.8.0
+spacy>=3.5.0
+
+# --- Explainability (non-XGBoost models) ---
+shap>=0.42.0
+
+# --- Optional QR Fallback ---
+pyzbar>=0.1.9
+
+# --- Frontend ---
+streamlit>=1.25.0
+
+# --- Testing ---
+pytest>=7.4.0
+httpx>=0.24.0

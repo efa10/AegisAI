@@ -82,12 +82,6 @@ def explain_url(url: str, model_path: Path | None = None) -> dict[str, Any]:
     """
     global _cached_explainer, _cached_explainer_model_path, _cached_model_id
 
-    if not _SHAP_AVAILABLE:
-        return {
-            "prediction": "error",
-            "error": "SHAP library is not installed."
-        }
-
     # 1. Run the existing URL prediction pipeline
     prediction_result = predict_url(url, model_path=model_path)
 
@@ -136,6 +130,11 @@ def explain_url(url: str, model_path: Path | None = None) -> dict[str, Any]:
         if verdict == "legitimate":
             contributions = -contributions
     else:
+        if not _SHAP_AVAILABLE:
+            return {
+                "prediction": "error",
+                "error": "SHAP library is not installed."
+            }
         if (
             _cached_explainer is None
             or _cached_explainer_model_path != current_model_path
