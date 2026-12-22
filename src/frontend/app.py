@@ -18,7 +18,7 @@ import pandas as pd
 from typing import Any
 
 # Configuration
-API_URL = os.environ.get("AEGISAI_API_URL", "http://127.0.0.1:8000")
+API_URL = os.environ.get("AEGISAI_API_URL", "https://aegis-ai-wheat.vercel.app")
 
 # Page Configuration
 st.set_page_config(
