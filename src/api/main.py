@@ -41,6 +41,17 @@ class TextRequest(BaseModel):
 # Endpoints
 # ---------------------------------------------------------------------------
 
+@app.get("/", summary="Root Info")
+async def root() -> dict[str, str]:
+    """Return API metadata and documentation links."""
+    return {
+        "service": "AegisAI API",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health", summary="Health Check")
 async def health_check() -> dict[str, str]:
     """Verify that the API server is running."""

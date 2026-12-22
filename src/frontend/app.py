@@ -18,7 +18,7 @@ import pandas as pd
 from typing import Any
 
 # Configuration
-API_URL = os.environ.get("AEGISAI_API_URL", "http://localhost:8000")
+API_URL = os.environ.get("AEGISAI_API_URL", "http://127.0.0.1:8000")
 
 # Page Configuration
 st.set_page_config(
@@ -309,7 +309,7 @@ st.markdown("""
 def is_api_online() -> bool:
     """Verify if the FastAPI backend is responsive."""
     try:
-        res = requests.get(f"{API_URL}/health", timeout=1.5)
+        res = requests.get(f"{API_URL}/health", timeout=3.0)
         return res.status_code == 200
     except requests.RequestException:
         return False

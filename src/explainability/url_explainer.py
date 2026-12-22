@@ -124,36 +124,47 @@ def explain_url(url: str, model_path: Path | None = None) -> dict[str, Any]:
         }
 
     # 3. Initialize SHAP Explainer (cached for performance)
+    # Note: shap 0.42.x cannot parse XGBoost 3.x UBJSON buffers and raises
+    # UnicodeDecodeError in XGBTreeModelLoader; fall back to XGBoost's native
+    # exact TreeSHAP (`pred_contribs=True`) when that happens.
     current_model_path = model_path or SETTINGS.MODELS_DIR / "best_url_model.joblib"
-    if (
-        _cached_explainer is None
-        or _cached_explainer_model_path != current_model_path
-        or _cached_model_id != id(model)
-    ):
-        # Use TreeExplainer for Random Forest / XGBoost, which are our primary models.
-        _cached_explainer = shap.TreeExplainer(model)
-        _cached_explainer_model_path = current_model_path
-        _cached_model_id = id(model)
-
-    # 4. Calculate SHAP values
-    shap_values = _cached_explainer.shap_values(X_single)
-    
-    # shap_values format varies slightly depending on sklearn version and model type.
-    # For a binary Random Forest, shap_values is typically a list of length 2 (one array per class),
-    # where shap_values[1] contains the values for the positive class (phishing).
-    if isinstance(shap_values, list):
-        if verdict == "phishing":
-            # Contributions towards the phishing class (class 1)
-            contributions = shap_values[1][0]
-        else:
-            # Contributions towards the legitimate class (class 0)
-            contributions = shap_values[0][0]
-    else:
-        # For single-output models (like XGBoost sometimes), shap_values is just an array
-        contributions = shap_values[0]
+    contributions = None
+    if type(model).__module__.startswith("xgboost") and hasattr(model, "get_booster"):
+        import xgboost as xgb
+        raw_contribs = model.get_booster().predict(xgb.DMatrix(X_single), pred_contribs=True)
+        contributions = raw_contribs[0, :-1]
         if verdict == "legitimate":
-            # If predicting legitimate, reverse the sign so positive values mean "pushed towards legitimate"
             contributions = -contributions
+    else:
+        if (
+            _cached_explainer is None
+            or _cached_explainer_model_path != current_model_path
+            or _cached_model_id != id(model)
+        ):
+            # Use TreeExplainer for Random Forest / sklearn models.
+            _cached_explainer = shap.TreeExplainer(model)
+            _cached_explainer_model_path = current_model_path
+            _cached_model_id = id(model)
+
+        # 4. Calculate SHAP values
+        shap_values = _cached_explainer.shap_values(X_single)
+
+        # shap_values format varies slightly depending on sklearn version and model type.
+        # For a binary Random Forest, shap_values is typically a list of length 2 (one array per class),
+        # where shap_values[1] contains the values for the positive class (phishing).
+        if isinstance(shap_values, list):
+            if verdict == "phishing":
+                # Contributions towards the phishing class (class 1)
+                contributions = shap_values[1][0]
+            else:
+                # Contributions towards the legitimate class (class 0)
+                contributions = shap_values[0][0]
+        else:
+            # For single-output models, shap_values is just an array
+            contributions = shap_values[0]
+            if verdict == "legitimate":
+                # If predicting legitimate, reverse the sign so positive values mean "pushed towards legitimate"
+                contributions = -contributions
 
     # 5. Extract top features
     # Pair feature names with their absolute contribution magnitude
