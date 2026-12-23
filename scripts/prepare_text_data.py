@@ -11,6 +11,7 @@ Usage:
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -44,6 +45,33 @@ def load_dataset(filepath: Path, config: dict) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def strip_template_artifacts(text: str) -> str:
+    """Remove synthetic email template artifacts to prevent shortcut leakage.
+
+    Strips leading 'Subject:' lines, 'Keywords:' footers, trailing sign-off
+    pairs (e.g. 'Best,\\nName'), and generic greeting prefixes.
+    """
+    lines = [line.strip() for line in str(text).split("\n") if line.strip()]
+    if lines and lines[0].lower().startswith("subject:"):
+        lines = lines[1:]
+    lines = [line for line in lines if not line.lower().startswith("keywords:")]
+    if (
+        len(lines) >= 2
+        and lines[-2].endswith(",")
+        and len(lines[-2]) <= 30
+        and len(lines[-1]) <= 40
+    ):
+        lines = lines[:-2]
+    body = " ".join(lines)
+    body = re.sub(
+        r"^(dear\s+(user|customer|valued\s+customer|member|client)|hi\s+there|hello|attention|notice|account\s+holder)\s*,\s*",
+        "",
+        body,
+        flags=re.IGNORECASE,
+    )
+    return body.strip()
+
+
 def extract_text_label(df: pd.DataFrame, config: dict, filename: str) -> pd.DataFrame:
     """Extract text and label columns according to config."""
     result = pd.DataFrame()
@@ -55,7 +83,11 @@ def extract_text_label(df: pd.DataFrame, config: dict, filename: str) -> pd.Data
         print(f"[WARN] Skipping {filename}: expected text column '{text_col}' not found.")
         return pd.DataFrame()
     
-    result["text"] = df[text_col]
+    if config.get("strip_template_artifacts"):
+        result["text"] = df[text_col].astype(str).apply(strip_template_artifacts)
+        print(f"       Stripped template artifacts (Subject/Keywords/sign-offs) for {filename}")
+    else:
+        result["text"] = df[text_col]
 
     if config.get("fixed_label") is not None:
         result["label"] = config["fixed_label"]

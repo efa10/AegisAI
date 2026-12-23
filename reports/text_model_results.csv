@@ -1,4 +1,4 @@
 model,accuracy,precision,recall,f1,training_time_s,latency_ms_per_sample,confusion_matrix,imbalance_strategy
-Multinomial Naive Bayes,0.97139,0.83333,0.95745,0.89109,0.106,0.01816,"[[657, 18], [4, 90]]",sample_weight
-Logistic Regression,0.97659,0.88,0.93617,0.90722,0.11,0.0176,"[[663, 12], [6, 88]]",class_weight='balanced'
-Linear SVM,0.9857,0.95604,0.92553,0.94054,0.097,0.01441,"[[671, 4], [7, 87]]",class_weight='balanced'
+Multinomial Naive Bayes,0.96538,0.97033,0.92635,0.94783,0.118,0.01783,"[[677, 10], [26, 327]]",sample_weight
+Logistic Regression,0.98558,0.99415,0.96317,0.97842,0.131,0.01691,"[[685, 2], [13, 340]]",class_weight='balanced'
+Linear SVM,0.98846,0.99135,0.9745,0.98286,0.122,0.01705,"[[684, 3], [9, 344]]",class_weight='balanced'

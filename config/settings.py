@@ -73,6 +73,17 @@ class _Settings:
             "label_map": {"ham": 0, "spam": 1},
         },
         {
+            "filename": "phishing_legit_dataset_KD_10000.csv",  # Synthetic email phishing/legit dataset
+            "separator": ",",
+            "has_header": True,
+            "url_col": None,
+            "text_col": "text",
+            "label_col": "label",
+            "fixed_label": None,
+            "label_map": None,                        # Numeric 0/1
+            "strip_template_artifacts": True,         # Strip Subject/Keywords/sign-off leakage
+        },
+        {
             "filename": "spamassassin_emails.csv",    # Placeholder if added later
             "separator": ",",
             "has_header": True,
